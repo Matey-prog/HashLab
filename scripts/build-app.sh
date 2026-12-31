@@ -1,6 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+INSTALL=0
+if [[ "${1:-}" == "--install" ]]; then
+  INSTALL=1
+elif [[ $# -gt 0 ]]; then
+  echo "Usage: $0 [--install]" >&2
+  exit 2
+fi
 TARGET=aarch64-apple-darwin
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 cargo build --release --lib --target "$TARGET"
@@ -32,3 +39,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 PLIST
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 echo "Built $APP ($(file "$APP/Contents/MacOS/HashLab"))"
+if [[ "$INSTALL" == "1" ]]; then
+  ditto "$APP" "/Applications/HashLab.app"
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "/Applications/HashLab.app"
+  echo "Installed and registered /Applications/HashLab.app"
+fi

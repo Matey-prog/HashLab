@@ -28,11 +28,22 @@ rustup target add aarch64-apple-darwin
 open dist/HashLab.app
 ```
 
-Скрипт збирає Rust static library, компілює SwiftUI застосунок і пакує `dist/HashLab.app` з іконкою. Для DMG:
+Щоб встановити збірку в `/Applications` і зареєструвати bundle у LaunchServices, виконайте:
+
+```sh
+./scripts/build-app.sh --install
+open /Applications/HashLab.app
+```
+
+Під час першого запуску HashLab з’являється в Dock. Щоб залишити його там після завершення роботи, натисніть правою кнопкою на HashLab у Dock і виберіть **Параметри → Залишити в Dock**.
+
+Для створення DMG:
 
 ```sh
 hdiutil create -volname HashLab -srcfolder dist/HashLab.app -ov -format UDZO dist/HashLab.dmg
 ```
+
+Скрипт збирає Rust static library, компілює SwiftUI-застосунок і додає іконку `AppIcon.icns` до `dist/HashLab.app`.
 
 ## Поточні обмеження
 
